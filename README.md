@@ -10,6 +10,8 @@ Requirements:
 - Prevent a book from being issued if it is already issued.
 Expected output: A book list, search results, and updated availability status.
 ------- Proposed Solution---------
+  The Library Book Management System is a menu-driven C program that helps manage books and student borrowing.
+  It has separate administrator and student menus, stores records in a binary file, tracks who borrowed each book, sets return deadlines, and calculates overdue fines.
 -We developed a menu-driven Library Book Management System in C.
 - It stores each book's ID, title, author, and issue status.
  -Users can add books, view the collection, search by ID, issue books, and return books.
@@ -25,185 +27,131 @@ Expected output: A book list, search results, and updated availability status.
  Programming Language -- C
 
 -----------Objectives----------
-- Maintain a simple digital record of library books.
-- Find books quickly using their unique IDs.
-- Keep track of whether books are available or issued.
-- Stop duplicate book IDs and repeated issuing of the same book.
-- Save the library data for later use.
-- 
+-Maintain a small digital library with book IDs, titles, authors, and availability.
+-Search and display books quickly by their ID.
+-Prevent duplicate IDs and prevent a book from being issued twice.
+-Track borrowed books using a student's name and SAP ID.
+-Restrict each SAP ID to a maximum of three simultaneously issued books.
+-Set a 14-day loan period and calculate late-return fines.
+-Save book records between program runs.
+-Give administrators separate book-management options.
 ----------- Main Features-------------
-1. User details: Asks for a name and SAP ID at startup. This is a basic greeting/input step, not password-based authentication.
-2. Add Book: Adds an ID, title, and author, with a check for duplicate IDs.
-3. Display Books: Shows all stored books and their availability status.
-4. Search Book: Searches for a book using its ID.
-5. Issue Book: Marks an available book as issued and blocks issuing it again.
-6. Return Book: Marks an issued book as available and blocks returning a book that was not issued.
-7. File Handling: Saves changes to books.dat and loads them at startup.
-8. Capacity: Stores up to 50 books, which supports the requirement of at least 10 books.
+1. Admin login - Enter `admin` as the name and the configured password. 
+2. Student login - Enter a name and a positive numeric SAP ID. 
+3. Add book - Admin can add a book with a unique ID, title, and author. 
+4. Delete book - Admin can delete a book only if it is not issued. 
+5. Display/search - Both roles can view books and search by ID; admin sees borrower information. 
+6. Issue book - Students can issue available books, up to 3 per SAP ID. 
+7. Return book - Only the same SAP ID that issued a book can return it. 
+8. My Issued Books - Shows the logged-in student's loans and current fines. 
+9. Due date - Sets a return deadline 14 calendar days ahead, at 11:59:59 PM local time. 
+10. Fine - Charges Rs. 5 per started 24-hour period after the due date. 
+11. Sort - Sorts books by title (alphabetically) or ID (ascending). 
+12. File storage - Saves and loads records in `books.dat`. 
    
 ---------Algorithm / Pseudocode---------
--START
--Load saved book records from books.dat (if the file exists)
--Ask user for name and SAP ID
--REPEAT
- -   Display menu
- -  Read user's choice
- -   IF choice = 1: Add book if library is not full and ID is unique; save
- -   ELSE IF choice = 2: Display all books
- -   ELSE IF choice = 3: Search for a book by ID
- -   ELSE IF choice = 4: Find book; if available, mark issued and save
- -   ELSE IF choice = 5: Find book; if issued, mark available and save
- -   ELSE IF choice = 0: Display goodbye message
- -   ELSE: Display invalid choice
--UNTIL choice = 0
--STOP
-----flowchart---
-   A([Start]) --> B[Load books.dat]
-    B --> C[Enter name and SAP ID]
-    C --> D[Display library menu]
-    D --> E{Menu choice?}
-    E -->|1 Add| F[Check capacity and duplicate ID; add and save]
-    E -->|2 Display| G[Show all books and status]
-    E -->|3 Search| H[Find book by ID]
-    E -->|4 Issue| I[Check availability; issue and save if allowed]
-    E -->|5 Return| J[Check issue status; return and save if allowed]
-    E -->|0 Exit| K([Goodbye / Stop])
-    E -->|Other| L[Invalid choice]
-    F --> D
-    G --> D
-    H --> D
-    I --> D
-    J --> D
-    L --> D
+START
+Load saved book records from books.dat, if present
+Ask user for name
+IF name is "admin":
+    Ask for admin password
+    IF password is correct:
+        REPEAT admin menu until Logout:
+            Add / Display / Search / Delete / Sort books
+    ELSE display wrong password
+ELSE:
+    Ask for SAP ID
+    IF SAP ID is not a positive integer: stop
+    REPEAT student menu until Exit:
+        Display / Search / Issue / Return / My Issued Books / Sort
+        IF issuing a book:
+            Count books issued to current SAP ID
+            IF count >= 3: reject request
+            ELSE find book by ID
+                IF already issued: reject request
+                ELSE mark issued, save student details,
+                     set due date and save records
+        IF returning a book:
+            Find book by ID
+            IF not issued: reject request
+            ELSE IF borrowed by a different SAP ID: reject request
+            ELSE calculate fine, clear borrower details,
+                 mark available and save records
+END
     
 ---------- Program Logic and Implementation--------------------
-The program defines a struct Book with four fields: id, title, author, and issued.
-It uses a global array books[50] to store up to 50 records and count to track how many records are stored. 
-The issued field is 0 for available and 1 for issued.
-Function	Purpose
-loadBooks()	Reads saved records from (books.dat) when the program starts.
-saveBooks()	Writes the book count and book records to books.dat.
-addBook()	Adds a new book if capacity allows and its ID is not already used.
-displayBooks()	Prints all book records and their status.
-searchBook()	Finds a book using its ID.
-issueBook()	Issues a book only when it is available.
-returnBook()	Returns a book only when it is currently issued.
-main()	Reads user details and runs the menu using a do-while loop and switch.
+1. Login System: The program starts with separate Admin and Student login options using a password or SAP ID.
+2. Book Data Storage: Uses structures and arrays to store up to 50 books with their ID, title, author, availability, and issue details.
+3. Admin Operations: The admin can add, delete, search, display, and sort books using a menu-driven system.
+4. Student Operations: Students can search, display, issue, return, and view their issued books.
+5. Book Issuing: Checks book availability and allows each student to issue a maximum of 3 books at a time.
+6. Due Date Calculation: Uses the time.h library to automatically set a return date 14 days after issuing a book.
+7. Fine Calculation: Calculates a late fine of ₹5 per day when a book is returned after its due date.
+8. Book Returning: Verifies the student's SAP ID, calculates any fine, and updates the book's availability status.
+9. Sorting and Searching: Uses linear search to find books by ID and bubble sort to arrange books by title or ID.
+10. File Handling: Uses fread() and fwrite() to save and load book records permanently through the books.dat file.
+11. Functions and Conditions: Uses functions, loops, and if-else statements to perform operations and prevent invalid actions.
+12. Menu-Driven Interface: Uses switch-case and do-while loops to provide an interactive console-based system.
+Overall: The system combines C programming concepts to automate library operations, track book availability, manage student borrowing, and calculate late fines.
 
 --------------- C programming concepts used-------------------------
--Structures: struct Book groups information about each book.
+-Structures: struct Book groups information about each book and its borrower.
 -Arrays: books[50] stores multiple book records.
--Functions: Each library operation is handled by a separate function.
--Loops: for loops search/display books; do-while repeats the menu.
--Conditional statements: if-else checks IDs and availability.
--Switch-case: Selects the operation from the menu.
--File handling: FILE, fopen, fread, fwrite, and fclose save and load data.
--Global variables: books and count are shared by the functions.
--Input/output: printf and scanf interact with the user.
+-Functions: The program is divided into reusable tasks such as addBook(), issueBook(), and returnBook().
+-Loops: for loops search, count, and sort; do...while repeats menus.
+-Conditional statements: if, else, and switch handle choices and validation.
+-File handling: fopen(), fread(), fwrite(), and fclose() save and load binary data.
+-Strings: strcmp() compares text and strcpy() copies the student's name.
+-Date and time: time(), localtime(), mktime(), strftime(), and difftime() handle deadlines and fines.
+-Macros: #define MAX_BOOKS 50, LOAN_DAYS 14, and FINE_PER_DAY 5 define constants.
+-Standard libraries: <stdio.h>, <string.h>, and <time.h>.
 
 -------- How to Compile and Execute the program -----------
 Requirements: A C compiler such as GCC, and a terminal or C development environment.
-1. Save the complete C source code as library_management.c.
-2. Open a terminal in the folder containing the source file.
-3. Compile the program:
-   gcc -std=c99 library_management.c -o library_management
-4. Run it on Windows:
-   .\library_management.exe
-   Or on Linux/macOS:
-   ./library_management
-5. Enter your name and SAP ID, then choose a menu option from 0 to 5.
-6. The program automatically creates or updates (books.dat) when a book is successfully added, issued, or returned.
- Keep this file in the working directory to preserve records between runs.
-Note: On first run, the library starts empty. Add at least 10 books to demonstrate the required capacity. There is no preloaded set of 10 books.
+1.  Install a C Compiler: Install GCC or MinGW to compile the C program.
+2. Open VS Code: Open Visual Studio Code and create a C source file.
+3. Save the Code: Save the program as library.c.
+4. Open Terminal: Open the terminal in VS Code using Ctrl + ~.
+5. Compile the Program: Enter the following command:
+   gcc library.c -o library
+6. Run the Program: Execute the compiled program:
+   .\library.exe
+7. Login: Enter admin and the password for admin access, or enter a student name and SAP ID.
+8. Select Operations: Choose options from the menu to add, search, issue, return, or display books.
+9. Save Data: The program automatically saves book records in the books.dat file.
+10. Exit: Select 0 to exit the menu.
+Result: The program successfully manages library books through a menu-driven interface and stores records for future use.
 -------sample test cases----------
    
---- LOGIN ---
-Enter First Name: arya
-Enter SAP ID: 590057898
---- LIBRARY MENU ---
-Hello arya
-1. Add Book
-2. Display Books
-3. Search Book
-4. Issue Book
-5. Return Book
-0. Exit
-Enter choice: 1
-Enter Book ID: 101
-ID already exists!
+========== LIBRARY LOGIN ==========
+Enter Name: Pragati
+Enter SAP ID: 12345
 
---- LIBRARY MENU ---
-Hello arya
-2. Add Book
-3. Display Books
-4. Search Book
-5. Issue Book
-6. Return Book
-0. Exit
-Enter choice: 1
-Enter Book ID: 102
-Enter Title: Aldof Hitler
-Enter Author: Alan
-Book added!
+Student Login Successful!
 
---- LIBRARY MENU ---
-Hello arya
-2. Add Book
-3. Display Books
-4. Search Book
-5. Issue Book
-6. Return Book
-0. Exit
-Enter choice: 2
-ID: 101
-Title: morphy
-Author: roy
-Status: Issued
-ID: 102
-Title: Aldof Hitler
-Author: Alan
-Status: Available
+========== LIBRARY MENU ==========
 
---- LIBRARY MENU ---
-Hello arya
-1. Add Book
-2. Display Books
-3. Search Book
-4. Issue Book
-5. Return Book
+Hello Prachi
+SAP ID: 12345
+Books Issued: 0/3
+
+1. Display Books
+2. Search Book
+3. Issue Book
+4. Return Book
+5. My Issued Books
+6. Sort Books
 0. Exit
 Enter choice: 3
-Enter ID to search: 102
-Book Found!
-ID: 102
-Title: Aldof Hitler
-Author: Alan
-Status: Available
 
---- LIBRARY MENU ---
-Hello arya
-1. Add Book
-2. Display Books
-3. Search Book
-4. Issue Book
-5. Return Book
-0. Exit
-Enter choice: 4
+You have issued 0/3 books.
 Enter Book ID to issue: 101
-Book is already issued.
 
---- LIBRARY MENU ---
-Hello arya
-1. Add Book
-2. Display Books
-3. Search Book
-4. Issue Book
-5. Return Book
-0. Exit
-Enter choice: 5
-Enter Book ID to return: 101
-Book returned!
-
+Book issued successfully!
+Due Date: DD-MM-YYYY
+Loan period: 14 days
+Fine for late return: Rs. 5 per day
+You have now issued 1/3 books.
 
 
 
